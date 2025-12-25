@@ -8,9 +8,10 @@ from typing import Dict, Tuple, Optional
 # -----------------------------
 # Config
 # -----------------------------
+
 HOME_LAT = 47.65313       # <-- your latitude
 HOME_LON = -122.15437     # <-- your longitude
-RADIUS_KM = 10.0       # announce when within this radius
+RADIUS_KM = 100.0       # announce when within this radius
 POLL_SEC = 8
 
 
@@ -30,6 +31,9 @@ ANNOUNCE_TTL_SEC = 15 * 60
 
 # Basic airline mapping by ICAO callsign prefix (extend as needed)
 AIRLINE_BY_ICAO = {
+    # -------------------------
+    # United States (major pax)
+    # -------------------------
     "AAL": "American Airlines",
     "ASA": "Alaska Airlines",
     "DAL": "Delta Air Lines",
@@ -38,7 +42,223 @@ AIRLINE_BY_ICAO = {
     "FFT": "Frontier Airlines",
     "JBU": "JetBlue",
     "NKS": "Spirit Airlines",
+    "VRD": "Virgin America (historical)",
+
+    # US regionals / affiliates (common in ADS-B / OpenSky)
+    "SKW": "SkyWest Airlines",
+    "RPA": "Republic Airways",
+    "ENY": "Envoy Air",
+    "JIA": "PSA Airlines",
+    "AWI": "Air Wisconsin",
+    "EDV": "Endeavor Air",
+    "UCA": "CommutAir",
+    "PDT": "Piedmont Airlines",
+    "ASH": "Mesa Airlines",
+    "QXE": "Horizon Air",
+    "CPZ": "Compass Airlines (historical)",
+    "TCF": "Shuttle America (historical)",
+
+    # US cargo / charter (common overhead)
+    "FDX": "FedEx Express",
+    "UPS": "UPS Airlines",
+    "GTI": "Atlas Air",
+    "CKS": "Kalitta Air",
+    "ABX": "ABX Air",
+    "ATN": "Air Transport International (ATI)",
+    "NCR": "National Airlines",
+    "WGN": "Western Global Airlines",
+    "MXY": "Breeze Airways",
+    "AAY": "Allegiant Air",
+    "JSX": "JSX (JetSuiteX)",
+    "XOJ": "XOJET Aviation",
+    "EJA": "NetJets",
+    "LXJ": "Flexjet",
+    "JIA": "PSA Airlines",
+    "OPT": "Flight Options (historical)",
+    "PJC": "Private Jet Charter / Vistajet (varies)",
+
+    # -------------------------
+    # Canada / Mexico / Caribbean
+    # -------------------------
+    "ACA": "Air Canada",
+    "ROU": "Air Canada Rouge",
+    "WJA": "WestJet",
+    "WEN": "WestJet Encore",
+    "TSC": "Air Transat",
+    "JZA": "Jazz Aviation",
+    "SKV": "Sky Regional (historical)",
+    "AMX": "Aeromexico",
+    "VOI": "Volaris",
+    "AIJ": "Interjet (historical)",
+    "CMP": "Copa Airlines",
+    "AVA": "Avianca",
+    "LAN": "LATAM Airlines (legacy/designator varies by opco)",
+    "TAM": "LATAM (TAM legacy)",
+    "JBU": "JetBlue",
+    "BWA": "Caribbean Airlines",
+    "JAT": "JetSMART (varies by country opco)",
+
+    # -------------------------
+    # UK / Ireland
+    # -------------------------
+    "BAW": "British Airways",
+    "EZY": "easyJet",
+    "RYR": "Ryanair",
+    "VIR": "Virgin Atlantic",
+    "TOM": "TUI Airways",
+    "EXS": "Jet2.com",
+    "BEE": "Flybe (historical)",
+    "LOG": "Loganair",
+    "SHT": "British Airways Shuttle / historical",
+
+    # -------------------------
+    # France / Benelux / Nordics
+    # -------------------------
+    "AFR": "Air France",
+    "KLM": "KLM Royal Dutch Airlines",
+    "TRA": "Transavia",
+    "BEL": "Brussels Airlines",
+    "SAS": "Scandinavian Airlines (SAS)",
+    "NAX": "Norwegian Air Shuttle",
+    "FIN": "Finnair",
+    "ICE": "Icelandair",
+    "WOW": "WOW air (historical)",
+
+    # -------------------------
+    # Germany / Switzerland / Austria
+    # -------------------------
+    "DLH": "Lufthansa",
+    "SWR": "SWISS",
+    "AUA": "Austrian Airlines",
+    "EWG": "Eurowings",
+    "CFG": "Condor",
+    "BER": "Air Berlin (historical)",
+    "GWI": "Germanwings (historical)",
+    "CLH": "Lufthansa CityLine",
+
+    # -------------------------
+    # Spain / Portugal / Italy / Greece
+    # -------------------------
+    "IBE": "Iberia",
+    "VLG": "Vueling",
+    "AEA": "Air Europa",
+    "TAP": "TAP Air Portugal",
+    "ITY": "ITA Airways",
+    "AZA": "Alitalia (historical)",
+    "EIN": "Aer Lingus",
+    "AEE": "Aegean Airlines",
+    "RYR": "Ryanair",
+
+    # -------------------------
+    # Central / Eastern Europe
+    # -------------------------
+    "LOT": "LOT Polish Airlines",
+    "WZZ": "Wizz Air",
+    "CSA": "Czech Airlines (historical/limited)",
+    "TAR": "TAROM",
+    "BEL": "Brussels Airlines",
+    "MSR": "Egyptair (often seen on EU routes too)",
+
+    # -------------------------
+    # Turkey / Russia / Caucasus (as seen in ADS-B)
+    # -------------------------
+    "THY": "Turkish Airlines",
+    "PGT": "Pegasus Airlines",
+    "AFL": "Aeroflot",
+    "SBI": "S7 Airlines",
+    "UTA": "UTair",
+    "AZU": "Azul (note: also Brazil—keep if you see it)",
+    "KZR": "Air Astana",
+
+    # -------------------------
+    # Middle East
+    # -------------------------
+    "UAE": "Emirates",
+    "QTR": "Qatar Airways",
+    "ETD": "Etihad Airways",
+    "SVA": "Saudia",
+    "KAC": "Kuwait Airways",
+    "OMA": "Oman Air",
+    "ABY": "flynas (often seen; designator may vary by entity)",
+    "GFA": "Gulf Air",
+    "MEA": "Middle East Airlines",
+    "ELY": "El Al Israel Airlines",
+
+    # -------------------------
+    # India / South Asia
+    # -------------------------
+    "AIC": "Air India",
+    "IGO": "IndiGo",
+    "SEJ": "SpiceJet",
+    "VTI": "Vistara (historical/merged trajectory)",
+    "GOW": "Go First (historical)",
+    "SRI": "SriLankan Airlines",
+    "PIA": "Pakistan International Airlines",
+
+    # -------------------------
+    # East / Southeast Asia
+    # -------------------------
+    "SIA": "Singapore Airlines",
+    "SLK": "SilkAir (historical)",
+    "SCO": "Scoot",
+    "THA": "Thai Airways",
+    "TGW": "Tigerair (historical/varies)",
+    "VJC": "VietJet Air",
+    "HVN": "Vietnam Airlines",
+    "CAL": "China Airlines",
+    "CES": "China Eastern",
+    "CSN": "China Southern",
+    "CCA": "Air China",
+    "HDA": "Hainan Airlines",
+    "CPA": "Cathay Pacific",
+    "HKE": "Hong Kong Express",
+    "JAL": "Japan Airlines",
+    "ANA": "All Nippon Airways",
+    "APJ": "Peach Aviation",
+    "KAL": "Korean Air",
+    "AAR": "Asiana Airlines",
+    "JJA": "Jeju Air",
+    "TWB": "T'way Air",
+
+    # -------------------------
+    # Australia / New Zealand / Pacific
+    # -------------------------
+    "QFA": "Qantas",
+    "JST": "Jetstar Airways",
+    "VOZ": "Virgin Australia",
+    "ANZ": "Air New Zealand",
+    "FJI": "Fiji Airways",
+    "CPA": "Cathay Pacific",
+
+    # -------------------------
+    # Africa
+    # -------------------------
+    "ETH": "Ethiopian Airlines",
+    "SAA": "South African Airways",
+    "KQA": "Kenya Airways",
+    "RAM": "Royal Air Maroc",
+    "MSR": "Egyptair",
+    "TUN": "Tunisair",
+    "DTA": "TAAG Angola Airlines",
+
+    # -------------------------
+    # South America
+    # -------------------------
+    "AMX": "Aeromexico",
+    "AVA": "Avianca",
+    "GLO": "GOL Linhas Aéreas",
+    "TAM": "LATAM (TAM legacy)",
+    "LAN": "LATAM (LAN legacy)",
+    "AZU": "Azul Brazilian Airlines",
+    "ARG": "Aerolíneas Argentinas",
+    "CMP": "Copa Airlines",
+
+    # -------------------------
+    # Common “unknown / special”
+    # -------------------------
+    "YYY": "Unknown/Unallocated Operator (ICAO generic)",
 }
+
 
 # Cache for origin/destination lookups to avoid extra API calls
 _route_cache: Dict[str, Tuple[float, Optional[str], Optional[str]]] = {}
